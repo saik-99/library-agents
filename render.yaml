@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: library-agents
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: GROQ_FAST_MODEL
+        value: llama-3.1-8b-instant
+      - key: GROQ_STRONG_MODEL
+        value: llama-3.3-70b-versatile
+      - key: MAX_REVISIONS
+        value: "2"
+      - key: SEARCH_RESULTS_PER_QUERY
+        value: "3"

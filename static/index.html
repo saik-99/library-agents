@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Specialist Agents — AI Research Studio</title>
+  <meta name="description" content="Multi-agent library research pipeline powered by LangGraph, Tavily Search, and Groq LLMs.">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Bar Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">📚</div>
+        <div>
+          <h1 class="brand-title">Library Specialist Agents</h1>
+          <p class="brand-subtitle">LangGraph Multi-Agent Research & Analysis Pipeline</p>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>6 Agents Active • Groq Free Tier</span>
+      </div>
+    </header>
+
+    <!-- Main Search Hero Card -->
+    <section class="search-card">
+      <h2 class="search-title">Deep Research Any Book, Author, or Subject</h2>
+      <p class="search-subtitle">Enter a title or topic. Our team of 6 AI specialist agents will plan, search the web, analyze fundamentals, categorize, draft, and review a comprehensive report.</p>
+
+      <form id="research-form">
+        <div class="input-group">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input 
+              type="text" 
+              id="request-input" 
+              class="search-input" 
+              placeholder="e.g. Give me a detailed research report on Sapiens by Yuval Noah Harari..."
+              required
+              minlength="3"
+            >
+          </div>
+          <button type="submit" id="submit-btn" class="btn-primary">
+            <span id="btn-text">Run Research</span>
+            <span id="btn-spinner" class="spinner" style="display: none;"></span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Preset Quick Ideas -->
+      <div class="preset-chips">
+        <span class="chip-label">Try a sample query:</span>
+        <button type="button" class="preset-btn" data-query="Sapiens by Yuval Noah Harari">📖 Sapiens (Yuval Noah Harari)</button>
+        <button type="button" class="preset-btn" data-query="Dune by Frank Herbert">🏜️ Dune (Frank Herbert)</button>
+        <button type="button" class="preset-btn" data-query="Atomic Habits by James Clear">⚡ Atomic Habits (James Clear)</button>
+        <button type="button" class="preset-btn" data-query="History and Impact of Artificial Intelligence">🤖 AI & Future of Work</button>
+      </div>
+    </section>
+
+    <!-- Interactive Agent Pipeline Visualizer (DAG) -->
+    <section class="pipeline-section">
+      <div class="section-header">
+        <h3 class="section-title">
+          <span>⚙️ Agent Orchestration Graph</span>
+          <span id="pipeline-status" style="font-size: 13px; color: var(--text-muted); font-weight: normal;">(Ready to run)</span>
+        </h3>
+        <button id="toggle-trace-btn" class="btn-secondary">
+          <span>📜 Live Console Logs</span>
+        </button>
+      </div>
+
+      <div class="agent-dag" id="agent-dag">
+        <!-- Planner Node -->
+        <div class="agent-node status-idle" id="node-planner">
+          <div class="node-icon">📋</div>
+          <div class="node-name">Planner</div>
+          <div class="node-role">Objective & Queries</div>
+          <span class="node-badge badge-idle" id="badge-planner">Idle</span>
+        </div>
+
+        <!-- Search Agent Node -->
+        <div class="agent-node status-idle" id="node-search_agent">
+          <div class="node-icon">🔍</div>
+          <div class="node-name">Search Agent</div>
+          <div class="node-role">Tavily Web Search</div>
+          <span class="node-badge badge-idle" id="badge-search_agent">Idle</span>
+        </div>
+
+        <!-- Fundamentals Analyst Node -->
+        <div class="agent-node status-idle" id="node-fundamentals_analyst">
+          <div class="node-icon">🧬</div>
+          <div class="node-name">Fundamentals</div>
+          <div class="node-role">Core Facts & Themes</div>
+          <span class="node-badge badge-idle" id="badge-fundamentals_analyst">Idle</span>
+        </div>
+
+        <!-- Book Categories Finder Node -->
+        <div class="agent-node status-idle" id="node-category_finder">
+          <div class="node-icon">📚</div>
+          <div class="node-name">Category Finder</div>
+          <div class="node-role">Genres & Read-Alikes</div>
+          <span class="node-badge badge-idle" id="badge-category_finder">Idle</span>
+        </div>
+
+        <!-- Writer Node -->
+        <div class="agent-node status-idle" id="node-writer">
+          <div class="node-icon">✍️</div>
+          <div class="node-name">Writer</div>
+          <div class="node-role">Drafts Report</div>
+          <span class="node-badge badge-idle" id="badge-writer">Idle</span>
+        </div>
+
+        <!-- Reviewer Node -->
+        <div class="agent-node status-idle" id="node-reviewer">
+          <div class="node-icon">🕵️</div>
+          <div class="node-name">Reviewer</div>
+          <div class="node-role">Quality Gatekeeper</div>
+          <span class="node-badge badge-idle" id="badge-reviewer">Idle</span>
+        </div>
+      </div>
+
+      <!-- Live Terminal Drawer -->
+      <div class="trace-terminal" id="trace-terminal" style="display: none;">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <span>💻 Pipeline Execution Terminal Output</span>
+          </div>
+          <span id="log-count" style="font-size: 11px;">0 logs recorded</span>
+        </div>
+        <div class="terminal-logs" id="terminal-logs">
+          <div class="log-entry">
+            <span class="log-agent">[System]</span>
+            <span class="log-note">Waiting for research request...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Tab Results Dashboard -->
+    <main class="results-dashboard">
+      <div class="tabs-header">
+        <button class="tab-btn active" data-tab="tab-report">
+          <span>📄 Research Report</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-insights">
+          <span>📊 Agent Insights & Structure</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-sources">
+          <span>🌐 Sourced References (<span id="source-count">0</span>)</span>
+        </button>
+        <button class="tab-btn" data-tab="tab-audit">
+          <span>🕵️ Reviewer Quality Score</span>
+        </button>
+      </div>
+
+      <div class="tab-content">
+        
+        <!-- Tab 1: Research Report -->
+        <div class="tab-pane active" id="tab-report">
+          <div class="toolbar" id="report-toolbar" style="display: none;">
+            <div style="font-size: 14px; color: var(--text-muted);">
+              <span>Draft status: </span>
+              <strong id="report-status-text" style="color: var(--accent-emerald);">Final Approved</strong>
+            </div>
+            <div class="toolbar-actions">
+              <button id="copy-report-btn" class="btn-secondary">📋 Copy Markdown</button>
+              <button id="download-report-btn" class="btn-secondary">⬇️ Export .md</button>
+            </div>
+          </div>
+
+          <div id="report-container">
+            <div class="empty-state">
+              <div class="empty-icon">📖</div>
+              <h4 class="empty-title">No Active Research Report</h4>
+              <p>Enter a query above to initiate the 6-agent research pipeline.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Agent Insights -->
+        <div class="tab-pane" id="tab-insights">
+          <div id="insights-container">
+            <div class="empty-state">
+              <div class="empty-icon">📊</div>
+              <h4 class="empty-title">Agent State Data Pending</h4>
+              <p>Planner, Fundamentals, and Category Finder insights will display here during execution.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Sourced References -->
+        <div class="tab-pane" id="tab-sources">
+          <div id="sources-container">
+            <div class="empty-state">
+              <div class="empty-icon">🌐</div>
+              <h4 class="empty-title">No Web References Yet</h4>
+              <p>Tavily web search results gathered by the Search Agent will be listed here.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Reviewer Quality Score -->
+        <div class="tab-pane" id="tab-audit">
+          <div id="audit-container">
+            <div class="empty-state">
+              <div class="empty-icon">🕵️</div>
+              <h4 class="empty-title">Quality Review Pending</h4>
+              <p>Reviewer Agent metrics, approval state, revision loops, and quality feedback will appear here.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Toast Element -->
+  <div id="toast" class="toast" style="display: none;">
+    <span id="toast-icon">✅</span>
+    <span id="toast-message">Copied report to clipboard!</span>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
